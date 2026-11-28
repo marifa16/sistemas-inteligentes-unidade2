@@ -17,11 +17,11 @@ from sklearn.metrics import (
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
-RandomState = 42 # reproducibilidade fixa
+RANDOM_STATE = 42 # reproducibilidade fixa
 
 def carregar_dados() -> pd.DataFrame:
     """ Carrega os datasets Ionosphere localmente ou diratamente do repositório do UCI Machine Learning Repository. """
-    arquivo_local = Path("inosphere.data")
+    arquivo_local = Path("ionosphere.data")
     url = ("https://archive.ics.uci.edu/ml/machine-learning-databases/"
         "ionosphere/ionosphere.data")
     fonte = arquivo_local if arquivo_local.exists() else url
@@ -42,7 +42,7 @@ def treinar_etapas (X_train: np.ndarray,
     
     """ Treina o modelo Adaline usando o método de descida do gradiente estocástico (SGD) e retorna o modelo treinado, os valores de EQM por época e um indicador de divergência. """
                     
-    modelo = SGDRegressor(loss='squared_loss',
+    modelo = SGDRegressor(loss='squared_error',
         penalty=None,
         learning_rate='constant',
         eta0=eta,
@@ -89,8 +89,7 @@ def main() -> None:
     y_df = df.iloc[:, -1].copy()
     
     #Converte rótulos para -1 e 1
-    y_raw = y_df.map({'g': 1, 'b': -1})
-    y = y_raw.map({'g': 1, 'b': -1}).to_numpy()
+    y = y_df.map({'g': 1, 'b': -1}).to_numpy()
     print(
         f"Distribuição das classes: Boa: {np.sum(y == 1).sum()}, Ruim: {np.sum(y == -1).sum()}"
     )
@@ -113,8 +112,10 @@ def main() -> None:
         X_df.to_numpy(dtype=float),
         y,
         test_size=0.20,
-        random_state=RandomState,
+        random_state=RANDOM_STATE,
         stratify=y,)
+
+    X_train_raw, X_test_raw = X_train, X_test
     
     #Padronização Z-score
     scaler = StandardScaler()
@@ -133,7 +134,7 @@ def main() -> None:
     
     taxa_apred = [1e-4, 1e-3, 1e-2, 5e-2, 1e-1]
     n_epochs = 200
-    resultados = []
+    resultados = {}
     
     print("\nEstudo da taxa de aprendizado (eta) com N = 200 épocas")
     for eta in taxa_apred:
@@ -168,43 +169,44 @@ def main() -> None:
                     ha='center',
                     va='center',
                     fontsize=10,
-                    color='crimson'
+                    color='crimson',
                     transform=ax.transAxes,
             )
             ax.set_title(f"Eta = {eta:<6g} | Divergência imediata")
         
         ax.set_xlabel("Época")
         ax.set_ylabel("EQM")
-        ax.grid(True, '--', linewidth=0.5)
-        
-        #Comparação das taxas que foram convergentes
-        ax_comp = axes_flat[-5]
-        for eta in taxa_apred:
-            info = resultados[eta]
-            if not info["divergiu"]:
-                ax_comp.plot(range(1, len(info["perdas"]) + 1),
-                            info["perdas"],
-                            label=f"$\\eta = {eta:g}$",
-                            linewidth=1.8
-                            )
-        ax_comp.set_title("Comparação das taxas de aprendizado convergentes")
-        ax_comp.set_xlabel("Época")
-        ax_comp.set_ylabel("EQM")
-        ax_comp.legend()
-        ax_comp.grid(True, '--', linewidth=0.5)
-        
-        plt.suptitle("Convergência da Função de Perda - Redes Adaline", fontsize=13)
-        plt.tight_layout()
-        plt.savefig("convergencia_adaline.png", dpi=150)
-        plt.show()
-        
-        #escolhe o melhor eta com base no menor EQM final
-        convergentes = {
-            eta: info for eta, info in resultados.items() if not info["divergiu"]
-        }
-        melhor_eta = min(convergentes, key=lambda eta: convergentes[eta]["perdas"][-1])
-        melhor_modelo = convergentes[melhor_eta]["modelo"]
-        print(f"\nMelhor taxa de aprendizado: {melhor_eta} com EQM final = {convergentes[melhor_eta]['perdas'][-1]:.6f}")
+        ax.grid(True, linestyle='--', linewidth=0.5)
+
+    #Comparação das taxas que foram convergentes
+    ax_comp = axes_flat[-5]
+    for eta in taxa_apred:
+        info = resultados[eta]
+        if not info["divergiu"]:
+            ax_comp.plot(
+                range(1, len(info["perdas"]) + 1),
+                info["perdas"],
+                label=f"$\\eta = {eta:g}$",
+                linewidth=1.8,
+            )
+    ax_comp.set_title("Comparação das taxas de aprendizado convergentes")
+    ax_comp.set_xlabel("Época")
+    ax_comp.set_ylabel("EQM")
+    ax_comp.legend()
+    ax_comp.grid(True, linestyle='--', linewidth=0.5)
+
+    plt.suptitle("Convergência da Função de Perda - Redes Adaline", fontsize=13)
+    plt.tight_layout()
+    plt.savefig("convergencia_adaline.png", dpi=150)
+    plt.show()
+
+    #escolhe o melhor eta com base no menor EQM final
+    convergentes = {
+        eta: info for eta, info in resultados.items() if not info["divergiu"]
+    }
+    melhor_eta = min(convergentes, key=lambda eta: convergentes[eta]["perdas"][-1])
+    melhor_modelo = convergentes[melhor_eta]["modelo"]
+    print(f"\nMelhor taxa de aprendizado: {melhor_eta} com EQM final = {convergentes[melhor_eta]['perdas'][-1]:.6f}")
         
 #Tarefa 3: Avaliação do conjunto de teste 
 
@@ -236,10 +238,10 @@ def main() -> None:
                                   display_labels=["Boa", "Ruim"])
     fig_cm, ax_cm = plt.subplots(figsize=(5.5, 4.5))
     disp.plot(ax=ax_cm, cmap=plt.cm.Blues, colorbar=False)
-    ax_cm.set_title("Matriz de Confusão - Conjunto de Teste ($\\eta = {melhor_eta:g}$)")
+    ax_cm.set_title(f"Matriz de Confusão - Conjunto de Teste ($\\eta = {melhor_eta:g}$)")
     plt.tight_layout()
     plt.savefig("matriz_confusao_adaline.png", dpi=150)
     plt.show()
     
-    if __name__ == "__main__":
-        main()
+if __name__ == "__main__":
+    main()

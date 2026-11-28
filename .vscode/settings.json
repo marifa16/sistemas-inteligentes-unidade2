@@ -1,0 +1,9 @@
+{
+  "python.defaultInterpreterPath": "/home/marilia/Downloads/SISTEMAS INTELIGENTES/UNIDADE 2/UNIDADE II - Sistemas Inteligentes/.venv/bin/python",
+  "python.analysis.extraPaths": [
+    "/home/marilia/Downloads/SISTEMAS INTELIGENTES/UNIDADE 2/UNIDADE II - Sistemas Inteligentes/.venv/lib/python3.14/site-packages",
+    "/home/marilia/Downloads/SISTEMAS INTELIGENTES/UNIDADE 2/UNIDADE II - Sistemas Inteligentes/.venv/lib/python3.14/dist-packages",
+    "/home/marilia/Downloads/SISTEMAS INTELIGENTES/UNIDADE 2/UNIDADE II - Sistemas Inteligentes/.venv/local/lib/python3.14/dist-packages"
+  ],
+  "python.analysis.autoImportCompletions": true
+}
