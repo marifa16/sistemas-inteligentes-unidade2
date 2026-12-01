@@ -1,0 +1,15 @@
+{
+  "venvPath": ".",
+  "venv": ".venv",
+  "pythonVersion": "3.14",
+  "executionEnvironments": [
+    {
+      "root": ".",
+      "extraPaths": [
+        ".venv/lib/python3.14/site-packages",
+        ".venv/lib/python3.14/dist-packages",
+        ".venv/local/lib/python3.14/dist-packages"
+      ]
+    }
+  ]
+}
